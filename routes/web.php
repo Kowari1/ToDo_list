@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ProjectController;
+use App\Http\Controllers\TaskController;
 use Illuminate\Support\Facades\Route;
 use App\Models\Task;
 
@@ -32,26 +33,11 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
 });
 
 Route::prefix('projects/{project}')->group(function () {
-	Route::get('tasks', function (\App\Models\Project $project) {
-		return app(\App\Http\Controllers\TaskController::class)->index($project);
-	})->name('projects.tasks.index');
-
-	Route::post('tasks', function (\Illuminate\Http\Request $request, \App\Models\Project $project) {
-		return app(\App\Http\Controllers\TaskController::class)->store($request, $project);
-	})->name('projects.tasks.store');
-
-	Route::put('tasks/{task}', function (\Illuminate\Http\Request $request, \App\Models\Project $project, \App\Models\Task $task) {
-		return app(\App\Http\Controllers\TaskController::class)->update($request, $project, $task);
-	})->name('projects.tasks.update');
-
-	Route::delete('tasks/{task}', function (\App\Models\Project $project, \App\Models\Task $task) {
-		return app(\App\Http\Controllers\TaskController::class)->destroy($project, $task);
-	})->name('projects.tasks.destroy');
-
-	Route::patch('tasks/{taskId}/restore', function (\App\Models\Project $project, string $taskId) {
-		$task = \App\Models\Task::withTrashed()->findOrFail($taskId);
-		return app(\App\Http\Controllers\TaskController::class)->restore($project, $task);
-	})->name('projects.tasks.restore');
+	Route::get('tasks', [TaskController::class, 'index'])->name('projects.tasks.index');
+	Route::post('tasks', [TaskController::class, 'store'])->name('projects.tasks.store');
+	Route::put('tasks/{task}', [TaskController::class, 'update'])->name('projects.tasks.update');
+	Route::delete('tasks/{task}', [TaskController::class, 'destroy'])->name('projects.tasks.destroy');
+	Route::patch('tasks/{taskId}/restore', [TaskController::class, 'restore'])->name('projects.tasks.restore');
 });
 
 require __DIR__.'/auth.php';

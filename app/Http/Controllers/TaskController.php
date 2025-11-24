@@ -6,6 +6,9 @@ use Illuminate\Http\Request;
 use App\Models\Project;
 use App\Models\Task;
 use App\Models\TaskStatus;
+use App\Http\Requests\StoreTaskRequest;
+use App\Http\Requests\UpdateTaskRequest;
+use App\Support\Messages;
 
 class TaskController extends Controller
 {
@@ -14,97 +17,35 @@ class TaskController extends Controller
 		$this->authorizeProject($project);
 
 		$filter = request('filter', 'all');
-
-		$query = $project->tasks()->with('status');
-
-		if ($filter === 'active') {
-			$query->where('status_id', '!=', TaskStatus::where('name', 'выполнено')->first()?->id);
-		} elseif ($filter === 'completed') {
-			$query->where('status_id', TaskStatus::where('name', 'выполнено')->first()?->id);
-		} elseif ($filter === 'trashed') {
-			$query->onlyTrashed();
-		}
-
-		$tasks = $query->get();
+		$tasks = $this->getFilteredTasks($project, $filter)->get();
 		$statuses = TaskStatus::all();
 
 		return view('projects.show', compact('project', 'tasks', 'statuses', 'filter'));
 	}
 
-	public function create()
-	{
-		//
-	}
-
-	public function store(Request $request, Project $project)
+	public function store(StoreTaskRequest $request, Project $project)
 	{
 		$this->authorizeProject($project);
 
-		$validated = $request->validate([
-			'title' => 'required|string|max:255',
-			'description' => 'nullable|string',
-			'status_id' => 'required|exists:task_statuses,id',
-		]);
-
-		$project->tasks()->create($validated + [
-			'user_id' => auth()->id()
+		$project->tasks()->create($request->validated() + [
+			'user_id' => auth()->id(),
 		]);
 
 		return redirect()->route('projects.show', $project)
 			->with('success', 'Задача добавлена');
 	}
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(string $id)
-    {
-		$this->authorizeProject($project);
-
-		$filter = request('filter', 'all');
-
-		$tasks = $project->tasks()->with('status');
-
-		if ($filter === 'active') {
-			$completedId = TaskStatus::where('name', 'выполнено')->first()?->id;
-			$tasks->where('status_id', '!=', $completedId);
-		} elseif ($filter === 'completed') {
-			$completedId = TaskStatus::where('name', 'выполнено')->first()?->id;
-			$tasks->where('status_id', $completedId);
-		} elseif ($filter === 'trashed') {
-			$tasks = $tasks->onlyTrashed();
-		}
-
-		$tasks = $tasks->get();
-		$statuses = TaskStatus::all();
-
-		return view('projects.show', compact('project', 'tasks', 'statuses', 'filter'));
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(string $id)
-    {
-        //
-    }
-
-    /**
-     * Update the specified resource in storage.
-     */
-	public function update(Request $request, Project $project, Task $task)
+	public function update(UpdateTaskRequest $request, Project $project, Task $task)
 	{
 		$this->authorizeProject($project);
-		if ($task->project_id !== $project->id) abort(403);
+		if ($task->project_id !== $project->id) {
+			abort(403);
+		}
 
-		$task->update($request->validate([
-			'title' => 'required|string|max:255',
-			'description' => 'nullable|string',
-			'status_id' => 'required|exists:task_statuses,id',
-		]));
+		$task->update($request->validated());
 
 		return redirect()->route('projects.show', $project)
-			->with('success', 'Задача обновлена');
+			->with('success', Messages::TASK_UPDATED);
 	}
 
 	public function updateStatus(Request $request, Task $task)
@@ -128,7 +69,7 @@ class TaskController extends Controller
 
 		$task->delete();
 		return redirect()->route('projects.show', $project)
-			->with('success', 'Задача удалена');
+			->with('success', Messages::TASK_DELETED);
 	}
 
 	public function restore(Project $project, Task $task)
@@ -140,13 +81,29 @@ class TaskController extends Controller
 
 		$task->restore();
 		return redirect()->route('projects.show', $project)
-			->with('success', 'Задача восстановлена');
+			->with('success', Messages::TASK_RESTORED);
 	}
 
-    private function authorizeProject(Project $project)
-    {
-        if ($project->user_id !== auth()->id()) {
-            abort(403);
-        }
-    }
+	private function authorizeProject(Project $project)
+	{
+		$user = auth()->user();
+
+		if ($project->user_id !== $user->id && !$user->is_admin) {
+			abort(403);
+		}
+	}
+
+	private function getFilteredTasks(Project $project, string $filter = 'all')
+	{
+		$query = $project->tasks()->with('status');
+
+		$completedId = TaskStatus::completedId();
+
+		return match ($filter) {
+			'active' => $query->where('status_id', '!=', $completedId),
+			'completed' => $query->where('status_id', $completedId),
+			'trashed' => $query->onlyTrashed(),
+			default => $query->whereNull('deleted_at'),
+		};
+	}
 }

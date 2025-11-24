@@ -10,14 +10,17 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
-        ]);
+		$this->call([
+			TaskStatusSeeder::class,
+			AdminUserSeeder::class,
+		]);
 
-	   $this->call([
-        TaskStatusSeeder::class,
-        AdminUserSeeder::class,
-    ]);
+		if (!User::where('email', 'test@example.com')->exists()) {
+			User::factory()->create([
+				'name' => 'Test User',
+				'email' => 'test@example.com',
+				'password' => bcrypt('password'),
+			]);
+		}
     }
 }
