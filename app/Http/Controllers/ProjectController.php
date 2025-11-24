@@ -83,6 +83,7 @@ class ProjectController extends Controller
 
 	private function authorizeProject(Project $project) {
 		$user = auth()->user();
+
 		if ($project->user_id !== $user->id && !$user->is_admin) {
 			abort(403);
 		}
