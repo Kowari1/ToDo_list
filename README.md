@@ -24,3 +24,7 @@ npm install && npm run dev
 
 # 6. Запустить сервер
 php artisan serve
+
+# 6. Доступ под администратором
+admin@example.com,
+password - password.

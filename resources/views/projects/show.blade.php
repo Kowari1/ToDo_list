@@ -22,7 +22,6 @@
                 </div>
             @endif
 
-            <!-- Вкладки -->
             <div class="mb-4">
                 <a href="{{ route('projects.tasks.index', $project) }}?filter=all" class="mr-3 {{ $filter === 'all' ? 'font-bold' : '' }}">Все</a>
                 <a href="{{ route('projects.tasks.index', $project) }}?filter=active" class="mr-3 {{ $filter === 'active' ? 'font-bold' : '' }}">Активные</a>
@@ -30,7 +29,6 @@
                 <a href="{{ route('projects.tasks.index', $project) }}?filter=trashed" class="mr-3 {{ $filter === 'trashed' ? 'font-bold' : '' }}">Удалённые</a>
             </div>
 
-            <!-- Форма быстрого добавления -->
             <form method="POST" action="{{ route('projects.tasks.store', $project) }}" class="mb-6 flex flex-wrap gap-2">
                 @csrf
                 <input type="text" name="title" placeholder="Новая задача" required
@@ -45,7 +43,6 @@
                 <button type="submit" class="bg-blue-600 text-black px-3 py-1 rounded">+</button>
             </form>
 
-            <!-- Список задач -->
             @if($tasks->isEmpty())
                 <p class="text-gray-500">Задач нет.</p>
             @else
@@ -88,15 +85,17 @@
     @push('scripts')
     <script>
     function updateStatus(taskId, statusId) {
-        fetch(`/api/tasks/${taskId}/status`, {
-            method: 'PATCH',
-            headers: {
-                'Content-Type': 'application/json',
-                'X-CSRF-TOKEN': '{{ csrf_token() }}'
-            },
-            body: JSON.stringify({ status_id: statusId })
-        }).catch(() => location.reload());
-    }
+		axios.patch(`/tasks/${taskId}/status`, {
+			status_id: statusId
+		})
+		.then(response => {
+			console.log('Updated:', response.data);
+		})
+		.catch(error => {
+			console.error(error);
+			location.reload();
+		});
+	}
     </script>
     @endpush
 </x-app-layout>

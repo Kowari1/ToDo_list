@@ -40,7 +40,6 @@
                 </x-dropdown>
             </div>
 
-            <!-- Mobile menu button -->
             <div class="-mr-2 flex items-center sm:hidden">
                 <button @click="open = ! open" class="p-2 rounded-md text-gray-400 hover:text-gray-500">
                     <svg class="h-6 w-6" stroke="currentColor" fill="none" viewBox="0 0 24 24">
@@ -52,7 +51,6 @@
         </div>
     </div>
 
-    <!-- Mobile menu -->
     <div :class="{'block': open, 'hidden': !open}" class="hidden sm:hidden">
         <div class="pt-2 pb-3 space-y-1">
             <x-responsive-nav-link :href="route('projects.index')" :active="request()->routeIs('projects.*')">

@@ -40,4 +40,8 @@ Route::prefix('projects/{project}')->group(function () {
 	Route::patch('tasks/{taskId}/restore', [TaskController::class, 'restore'])->name('projects.tasks.restore');
 });
 
+Route::patch('/tasks/{task}/status', [TaskController::class, 'updateStatus'])
+    ->middleware(['auth', 'blocked'])
+    ->name('tasks.update-status');
+
 require __DIR__.'/auth.php';

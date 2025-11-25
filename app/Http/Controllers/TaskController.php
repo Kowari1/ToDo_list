@@ -50,7 +50,9 @@ class TaskController extends Controller
 
 	public function updateStatus(Request $request, Task $task)
 	{
-		if ($task->user_id !== auth()->id()) {
+		$user = auth()->user();
+
+		if ($task->user_id !== $user->id) {
 			return response()->json(['error' => 'Доступ запрещён'], 403);
 		}
 
