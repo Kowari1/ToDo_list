@@ -37,7 +37,7 @@ Route::prefix('projects/{project}')->group(function () {
 	Route::post('tasks', [TaskController::class, 'store'])->name('projects.tasks.store');
 	Route::put('tasks/{task}', [TaskController::class, 'update'])->name('projects.tasks.update');
 	Route::delete('tasks/{task}', [TaskController::class, 'destroy'])->name('projects.tasks.destroy');
-	Route::patch('tasks/{taskId}/restore', [TaskController::class, 'restore'])->name('projects.tasks.restore');
+	Route::patch('tasks/{task}/restore', [TaskController::class, 'restore'])->withTrashed()->name('projects.tasks.restore');
 });
 
 Route::patch('/tasks/{task}/status', [TaskController::class, 'updateStatus'])

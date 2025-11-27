@@ -37,10 +37,7 @@ class TaskController extends Controller
 
 	public function update(UpdateTaskRequest $request, Project $project, Task $task)
 	{
-		$this->authorizeProject($project);
-		if ($task->project_id !== $project->id) {
-			abort(403);
-		}
+		$this->authorizeTask($project, $task);
 
 		$task->update($request->validated());
 
@@ -66,8 +63,7 @@ class TaskController extends Controller
 
 	public function destroy(Project $project, Task $task)
 	{
-		$this->authorizeProject($project);
-		if ($task->project_id !== $project->id) abort(403);
+		$this->authorizeTask($project, $task);
 
 		$task->delete();
 		return redirect()->route('projects.show', $project)
@@ -76,10 +72,7 @@ class TaskController extends Controller
 
 	public function restore(Project $project, Task $task)
 	{
-		$this->authorizeProject($project);
-		if ($task->project_id !== $project->id) {
-			abort(403);
-		}
+		$this->authorizeTask($project, $task);
 
 		$task->restore();
 		return redirect()->route('projects.show', $project)
@@ -93,6 +86,12 @@ class TaskController extends Controller
 		if ($project->user_id !== $user->id && !$user->is_admin) {
 			abort(403);
 		}
+	}
+
+	private function authorizeTask(Project $project, Task $task)
+	{
+		if ($task->project_id !== $project->id) abort(403);
+		$this->authorizeProject($project);
 	}
 
 	private function getFilteredTasks(Project $project, string $filter = 'all')

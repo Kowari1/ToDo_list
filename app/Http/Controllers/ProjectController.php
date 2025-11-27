@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use App\Support\Messages;
 use App\Models\User;
 use App\Models\Project;
+use App\Http\Requests\StoreProjectRequest;
 
 class ProjectController extends Controller
 {
@@ -24,14 +25,11 @@ class ProjectController extends Controller
 		return view('projects.create');
 	}
 
-	public function store(Request $request)
+	public function store(StoreProjectRequest $request)
 	{
-		$validated = $request->validate([
-			'name' => 'required|string|max:100',
-			'description' => 'nullable|string',
+		Project::create($request->validated() + [
+			'user_id' => auth()->id(),
 		]);
-
-		Project::create($validated + ['user_id' => auth()->id()]);
 
 		return redirect()->route('projects.index')
           	->with('success', Messages::PROJECT_CREATED);
