@@ -33,6 +33,9 @@
                         </li>
                     @endforeach
                 </ul>
+			 <div class="mt-6">
+        			{{ $projects->links() }}
+    			</div>
             @endif
         </div>
     </div>

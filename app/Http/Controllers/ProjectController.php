@@ -14,8 +14,8 @@ class ProjectController extends Controller
 	public function index()
 	{
 		$projects = Project::where('user_id', auth()->id())
-			->with('tasks')
-			->get();
+			->withCount('tasks')
+			->paginate(10);
 
 		return view('projects.index', compact('projects'));
 	}
@@ -44,7 +44,8 @@ class ProjectController extends Controller
 		$tasks = $project->tasks()
 			->with('status')
 			->when($filter === 'trashed', fn($q) => $q->onlyTrashed())
-			->get();
+			->paginate(15)
+			->withQueryString();;
 
 		$statuses = TaskStatus::all();
 
